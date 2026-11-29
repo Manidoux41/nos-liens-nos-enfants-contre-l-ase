@@ -57,7 +57,7 @@ export async function saveArticle(data: FormData) {
     !validText(title, 3, 180) ||
     !validSlug(slug, 200) ||
     !validText(excerpt, 10, 500) ||
-    !validText(plainText, 20, 200000) ||
+    (!validText(plainText, 20, 200000) && embeddedImageIds.length === 0) ||
     !UUID_PATTERN.test(categoryId) ||
     !["DRAFT", "PUBLISHED"].includes(status) ||
     mediaIds.length > 20 ||
