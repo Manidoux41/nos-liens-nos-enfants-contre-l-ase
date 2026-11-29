@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/admin";
 import { database } from "@/lib/db";
 import { logFailure } from "@/lib/request-security";
 import { validSlug, validText } from "@/lib/editorial";
+import { sanitizeArticleContent } from "@/lib/article-content";
 import { UUID_PATTERN } from "@/lib/survey";
 
 function text(data: FormData, name: string) {
@@ -31,41 +32,127 @@ export async function saveArticle(data: FormData) {
   const title = text(data, "title");
   const slug = text(data, "slug");
   const excerpt = text(data, "excerpt");
-  const content = text(data, "content");
+  const rawContent = text(data, "content");
   const categoryId = text(data, "categoryId");
   const status = text(data, "status");
   const version = Number(text(data, "version"));
   const mediaIds = data.getAll("mediaIds");
   const destination = id && UUID_PATTERN.test(id) ? `/admin/articles/${id}` : "/admin/articles/nouveau";
-  if ((id && !UUID_PATTERN.test(id)) || !validText(title, 3, 180) || !validSlug(slug, 200)
-    || !validText(excerpt, 10, 500) || !validText(content, 20, 100000) || !UUID_PATTERN.test(categoryId)
-    || !["DRAFT", "PUBLISHED"].includes(status) || mediaIds.length > 20
-    || mediaIds.some((value) => typeof value !== "string" || !UUID_PATTERN.test(value))
-    || (id && (!Number.isSafeInteger(version) || version < 1))) redirect(`${destination}?error=input`);
-  const selected = [...new Set(mediaIds.filter((value): value is string => typeof value === "string"))];
+
+  let content: string;
+  let plainText: string;
+  let embeddedImageIds: string[];
+
+  try {
+    const sanitized = sanitizeArticleContent(rawContent);
+    content = sanitized.content;
+    plainText = sanitized.plainText;
+    embeddedImageIds = sanitized.imageIds;
+  } catch {
+    redirect(`${destination}?error=input`);
+  }
+
+  if (
+    (id && !UUID_PATTERN.test(id)) ||
+    !validText(title, 3, 180) ||
+    !validSlug(slug, 200) ||
+    !validText(excerpt, 10, 500) ||
+    !validText(plainText, 20, 200000) ||
+    !UUID_PATTERN.test(categoryId) ||
+    !["DRAFT", "PUBLISHED"].includes(status) ||
+    mediaIds.length > 20 ||
+    mediaIds.some((value) => typeof value !== "string" || !UUID_PATTERN.test(value)) ||
+    embeddedImageIds.some((value) => !UUID_PATTERN.test(value)) ||
+    (id && (!Number.isSafeInteger(version) || version < 1))
+  ) {
+    redirect(`${destination}?error=input`);
+  }
+
+  const submittedIds = mediaIds.filter((value): value is string => typeof value === "string");
+  const selected = [...new Set([...submittedIds, ...embeddedImageIds])];
+
+  if (selected.length > 20) redirect(`${destination}?error=input`);
+
   let savedId = id;
+
   try {
     await database().$transaction(async (transaction) => {
-      const mediaCount = await transaction.media.count({ where: { id: { in: selected }, deleting: false } });
-      if (mediaCount !== selected.length) throw new Error("Some selected media are no longer available.");
-      const previous = id ? await transaction.article.findUniqueOrThrow({ where: { id } }) : null;
-      if (previous && previous.version !== version) throw new Error("Article version conflict.");
+      const mediaCount = await transaction.media.count({
+        where: { id: { in: selected }, deleting: false },
+      });
+
+      if (mediaCount !== selected.length) {
+        throw new Error("Some selected media are no longer available.");
+      }
+
+      if (embeddedImageIds.length) {
+        const imageCount = await transaction.media.count({
+          where: {
+            id: { in: embeddedImageIds },
+            deleting: false,
+            mimeType: { startsWith: "image/" },
+          },
+        });
+
+        if (imageCount !== embeddedImageIds.length) {
+          throw new Error("An embedded image is unavailable or is not an image.");
+        }
+      }
+
+      const previous = id
+        ? await transaction.article.findUniqueOrThrow({ where: { id } })
+        : null;
+
+      if (previous && previous.version !== version) {
+        throw new Error("Article version conflict.");
+      }
+
       const values = {
-        title, slug, excerpt, content, categoryId, status: status as "DRAFT" | "PUBLISHED",
+        title,
+        slug,
+        excerpt,
+        content,
+        categoryId,
+        status: status as "DRAFT" | "PUBLISHED",
         publishedAt: status === "PUBLISHED" ? previous?.publishedAt || new Date() : null,
       };
+
       const article = previous
-        ? await transaction.article.update({ where: { id, version }, data: { ...values, version: { increment: 1 } } })
+        ? await transaction.article.update({
+            where: { id, version },
+            data: { ...values, version: { increment: 1 } },
+          })
         : await transaction.article.create({ data: values });
+
       savedId = article.id;
-      await transaction.articleMedia.deleteMany({ where: { articleId: article.id } });
-      if (selected.length) await transaction.articleMedia.createMany({ data: selected.map((mediaId, position) => ({ articleId: article.id, mediaId, position })) });
-      await transaction.auditLog.create({ data: { actorId: actor.id, action: `ARTICLE_${status}`, targetId: article.id } });
+
+      await transaction.articleMedia.deleteMany({
+        where: { articleId: article.id },
+      });
+
+      if (selected.length) {
+        await transaction.articleMedia.createMany({
+          data: selected.map((mediaId, position) => ({
+            articleId: article.id,
+            mediaId,
+            position,
+          })),
+        });
+      }
+
+      await transaction.auditLog.create({
+        data: {
+          actorId: actor.id,
+          action: `ARTICLE_${status}`,
+          targetId: article.id,
+        },
+      });
     }, { isolationLevel: "Serializable" });
   } catch (error) {
     logFailure("save-article", error);
     redirect(`${destination}?error=operation`);
   }
+
   revalidatePath("/articles", "layout");
   revalidatePath("/admin", "layout");
   redirect(`/admin/articles/${savedId}?success=1`);

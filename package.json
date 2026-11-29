@@ -16,24 +16,36 @@
     "admin:bootstrap": "node --env-file-if-exists=.env --experimental-strip-types scripts/bootstrap-admin.mjs"
   },
   "dependencies": {
-    "@vercel/blob": "2.8.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@tinymce/tinymce-react": "^6.3.1",
+    "@tiptap/extension-image": "^3.35.1",
+    "@tiptap/extension-link": "^3.35.1",
+    "@tiptap/extension-underline": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "@vercel/blob": "2.8.2",
     "better-auth": "1.7.12",
-    "next": "16.4.2",
+    "next": "^16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
-    "prisma": "7.10.1",
-    "dotenv": "^17.2.3",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
+    "dotenv": "^17.2.3",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "^16.4.6",
+    "prisma": "7.10.1",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true
   }
 }

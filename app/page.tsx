@@ -1,9 +1,11 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Suspense } from "react";
 import { Header, ShareButton } from "./components/navigation";
 import { PublishedSurvey } from "./components/published-survey";
 import { SurveyResults } from "./components/survey-results";
 import { chapters } from "@/lib/story";
+import { ContactForm } from "./components/contact-form";
 
 const resources = [
   { number: "01", title: "Connaître ses droits", text: "Une institution indépendante pour défendre les droits des enfants et accompagner vos démarches.", name: "Défenseur des droits", url: "https://www.defenseurdesdroits.fr/" },
@@ -86,7 +88,71 @@ export default function Home() {
         </section>
         <section className="share-section section-width"><div><p className="eyebrow">FAIRE VIVRE LA PAROLE</p><h2>Une histoire entendue,<br />c’est déjà <em>un lien qui se crée.</em></h2><p>Si notre témoignage vous touche, vous pouvez le partager.</p></div><ShareButton /></section>
       </main>
-      <footer><div className="section-width footer-main"><a className="brand" href="#"><span className="brand-icon" aria-hidden="true">♡</span> Nos liens, notre histoire<span className="brand-dot">.</span></a><Link href="/statistiques">Statistiques & pétition</Link><Link href="/confidentialite">Confidentialité & vos réponses ↗</Link><Link href="/admin">Administration</Link></div><div className="section-width footer-bottom"><span>© 2026 · Nos liens, notre histoire</span><span>De la France à l’Asie, le lien demeure.</span></div></footer>
+      <section id="contact" className="section-width section-space survey-section">
+  <div className="survey-intro">
+    <p className="eyebrow">04 — RESTONS EN CONTACT</p>
+
+    <h2>
+      Votre parole compte.
+      <br />
+      <em>Échangeons ensemble.</em>
+    </h2>
+
+    <p>
+      Notre démarche repose aussi sur les échanges avec les familles,
+      les associations et toutes les personnes qui souhaitent contribuer
+      à faire évoluer la protection de l&apos;enfance.
+    </p>
+
+    <p>
+      Vous souhaitez partager votre expérience, poser une question
+      ou nous proposer une collaboration ?
+      N&apos;hésitez pas à nous écrire.
+    </p>
+
+    <p className="survey-footnote">
+      Chaque message est adressé directement à notre équipe.
+    </p>
+  </div>
+
+  <ContactForm />
+</section>
+      <footer>
+  <div className="section-width footer-contact-qr">
+    <Link
+      href="/#contact"
+      className="footer-contact-card"
+      aria-label="Accéder au formulaire de contact"
+    >
+      <div className="footer-contact-copy">
+        <p className="eyebrow">RESTONS EN LIEN</p>
+        <h2>Envie de nous écrire ?</h2>
+        <p>Scannez ce QR code pour accéder directement au formulaire de contact.</p>
+      </div>
+      <Image
+        src="/images/qr-contact-nos-liens-notre-histoire.png"
+        alt="QR code pour accéder au formulaire de contact"
+        width={120}
+        height={120}
+        className="footer-contact-image"
+      />
+      <span className="footer-contact-arrow" aria-hidden="true">↗</span>
+    </Link>
+  </div>
+  <div className="section-width footer-main">
+    <a className="brand" href="#">
+      <span className="brand-icon" aria-hidden="true">♡</span> Nos liens, notre histoire
+      <span className="brand-dot">.</span>
+    </a>
+    <Link href="/statistiques">Statistiques & pétition</Link>
+    <Link href="/confidentialite">Confidentialité & vos réponses ↗</Link>
+    <Link href="/admin">Administration</Link>
+  </div>
+  <div className="section-width footer-bottom">
+    <span>© 2026 · Nos liens, notre histoire</span>
+    <span>De la France à l’Asie, le lien demeure.</span>
+  </div>
+</footer>
     </>
   );
 }

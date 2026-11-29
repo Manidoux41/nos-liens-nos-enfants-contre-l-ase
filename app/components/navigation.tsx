@@ -16,6 +16,7 @@ export function Header() {
           <Link href="/sondages" onClick={() => setOpen(false)}>Les sondages</Link>
           <Link href="/#ressources" onClick={() => setOpen(false)}>Ressources</Link>
           <Link href="/statistiques" onClick={() => setOpen(false)}>Statistiques & pétition</Link>
+          <Link href="/#contact" onClick={() => setOpen(false)}>Nous contacter</Link>
           <Link href="/#sondage" className="button button-small" onClick={() => setOpen(false)}>Participer au sondage <span aria-hidden="true">↗</span></Link>
         </nav>
       </div>
