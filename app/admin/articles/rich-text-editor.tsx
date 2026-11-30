@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { normalizeFacebookPostUrl } from "@/lib/facebook-links";
 import dynamic from "next/dynamic";
 
 type Medium = {
@@ -14,7 +15,7 @@ const Editor = dynamic(
   { ssr: false }
 );
 
-const FORMAT_PREFIX = "RICH_HTML_V1\\n";
+const FORMAT_PREFIX = "RICH_HTML_V1\n";
 
 function escapeHtml(value: string) {
   return value
@@ -49,6 +50,9 @@ export function RichTextEditor({
 }) {
   const [html, setHtml] = useState(() => initialContent(value));
   const [selectedImage, setSelectedImage] = useState("");
+  const [facebookUrl, setFacebookUrl] = useState("");
+  const [facebookLabel, setFacebookLabel] = useState("");
+  const [facebookError, setFacebookError] = useState("");
   const editorRef = useRef<unknown>(null);
 
   function insertImage() {
@@ -70,6 +74,36 @@ export function RichTextEditor({
 
     editor.insertContent(imageHtml);
     setSelectedImage("");
+  }
+
+  function insertFacebookLink() {
+    const editor = editorRef.current as {
+      insertContent: (content: string) => void;
+      selection: { getContent: (args: { format: string }) => string };
+    } | null;
+
+    const safeUrl = normalizeFacebookPostUrl(facebookUrl);
+
+    if (!safeUrl) {
+      setFacebookError("Adresse invalide. Collez un lien HTTPS vers une publication Facebook.");
+      return;
+    }
+
+    if (!editor) {
+      setFacebookError("L’éditeur n’est pas encore prêt. Réessayez.");
+      return;
+    }
+
+    const selectedText = editor.selection.getContent({ format: "text" }).trim();
+    const label = facebookLabel.trim() || selectedText || "Voir la publication Facebook";
+
+    editor.insertContent(
+      `<a href="${escapeHtml(safeUrl)}">${escapeHtml(label)}</a>`
+    );
+
+    setFacebookUrl("");
+    setFacebookLabel("");
+    setFacebookError("");
   }
 
   return (
@@ -183,6 +217,45 @@ export function RichTextEditor({
             Importez d&apos;abord une image dans la médiathèque.
           </span>
         )}
+      </div>
+
+      <div className="rich-editor-image-tools">
+        <strong>Ajouter un lien vers une publication Facebook</strong>
+        <label htmlFor="facebook-post-url">Adresse de la publication</label>
+        <input
+          id="facebook-post-url"
+          type="url"
+          value={facebookUrl}
+          onChange={(event) => {
+            setFacebookUrl(event.target.value);
+            setFacebookError("");
+          }}
+          placeholder="https://www.facebook.com/groups/.../posts/..."
+        />
+        <label htmlFor="facebook-post-label">Texte du lien (facultatif)</label>
+        <input
+          id="facebook-post-label"
+          type="text"
+          value={facebookLabel}
+          onChange={(event) => setFacebookLabel(event.target.value)}
+          placeholder="Lire la publication dans le groupe"
+          maxLength={180}
+        />
+        <button
+          type="button"
+          className="button button-small"
+          onClick={insertFacebookLink}
+          disabled={!facebookUrl.trim()}
+        >
+          Insérer le lien Facebook
+        </button>
+        {facebookError && (
+          <span className="field-help" role="alert">{facebookError}</span>
+        )}
+        <span className="field-help">
+          Le lien ouvrira directement la publication Facebook. Les lecteurs
+          devront éventuellement être connectés à Facebook et membres du groupe.
+        </span>
       </div>
 
       <p className="field-help">

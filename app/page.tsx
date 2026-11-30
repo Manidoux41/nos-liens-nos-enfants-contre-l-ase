@@ -47,7 +47,13 @@ export default function Home() {
           </div>
         </div>
 
-        <LatestArticles />
+        <Suspense fallback={
+          <section className="latest-articles section-width section-space" aria-label="Dernières publications">
+            <p role="status">Chargement des dernières publications…</p>
+          </section>
+        }>
+          <LatestArticles />
+        </Suspense>
 
         <section id="notre-histoire" className="story-section section-width section-space">
           <div className="section-heading">
