@@ -1,17 +1,51 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+const siteUrl = "https://nos-liens-nos-enfants-contre-l-ase.vercel.app";
+
 export const metadata: Metadata = {
-  title: { default: "Nos liens, notre histoire — Un témoignage de famille", template: "%s | Nos liens, notre histoire" },
-  description: "De la France à l’Asie, une famille témoigne de son parcours auprès de l’ASE. Participez au sondage citoyen pour éclairer une future pétition.",
-  robots: { index: false, follow: false },
-  openGraph: { title: "Nos liens, notre histoire", description: "Derrière les dossiers, il y a nos vies. Un témoignage de famille, de la France à l’Asie.", locale: "fr_FR", type: "website" },
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Protection de l’enfance, ASE et témoignages | Nos liens, nos enfants",
+    template: "%s | Nos liens, nos enfants",
+  },
+  description:
+    "Témoignages de familles, informations et ressources sur la protection de l’enfance et l’ASE : placements contestés, dysfonctionnements signalés, droits des parents et liens familiaux.",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  openGraph: {
+    title: "Protection de l’enfance et témoignages sur l’ASE | Nos liens, nos enfants",
+    description:
+      "Un espace de témoignages et de ressources pour comprendre la protection de l’enfance, les difficultés signalées auprès de l’ASE et les droits des familles.",
+    url: siteUrl,
+    siteName: "Nos liens, nos enfants",
+    locale: "fr_FR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Protection de l’enfance et témoignages sur l’ASE",
+    description:
+      "Témoignages, ressources et réflexion sur la protection de l’enfance, l’ASE et les liens familiaux.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" data-scroll-behavior="smooth">
-      <body><a href="#contenu" className="skip-link">Aller au contenu</a>{children}</body>
+      <body>
+        <a href="#contenu" className="skip-link">Aller au contenu</a>
+        {children}
+      </body>
     </html>
   );
 }
