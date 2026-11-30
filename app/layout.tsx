@@ -5,6 +5,9 @@ const siteUrl = "https://nos-liens-nos-enfants-contre-l-ase.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  verification: {
+    google: "Ylb55vJ9XgoaTwbtG5MkjiBCRnkROCCs_9pjr2CfGaE",
+  },
   title: {
     default: "Protection de l’enfance, ASE et témoignages | Nos liens, nos enfants",
     template: "%s | Nos liens, nos enfants",
