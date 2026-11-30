@@ -6,6 +6,7 @@ import { PublishedSurvey } from "./components/published-survey";
 import { SurveyResults } from "./components/survey-results";
 import { chapters } from "@/lib/story";
 import { ContactForm } from "./components/contact-form";
+import { LatestArticles } from "./components/latest-articles";
 
 const resources = [
   { number: "01", title: "Connaître ses droits", text: "Une institution indépendante pour défendre les droits des enfants et accompagner vos démarches.", name: "Défenseur des droits", url: "https://www.defenseurdesdroits.fr/" },
@@ -45,6 +46,8 @@ export default function Home() {
             <div className="strip-item"><strong>France <span aria-hidden="true">↔</span> Asie</strong><span>L’amour ne connaît pas de frontières</span></div>
           </div>
         </div>
+
+        <LatestArticles />
 
         <section id="notre-histoire" className="story-section section-width section-space">
           <div className="section-heading">
