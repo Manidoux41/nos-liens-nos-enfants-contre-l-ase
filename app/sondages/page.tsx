@@ -21,5 +21,5 @@ async function PollList() {
 }
 
 export default function PollsPage() {
-  return <><Header /><main id="contenu" className="section-width section-space"><h1>Les sondages <em>citoyens.</em></h1><p>Une adresse vérifiée, une réponse par sondage. Chaque collecte et ses résultats sont distincts.</p><Suspense fallback={<p role="status">Chargement des sondages…</p>}><PollList /></Suspense></main></>;
+  return <><Header /><main id="contenu" className="section-width section-space"><h1>Les sondages <em>citoyens.</em></h1><p>Une adresse e-mail vérifiée, une réponse par sondage. Chaque collecte et ses résultats sont distincts.</p><Suspense fallback={<p role="status">Chargement des sondages…</p>}><PollList /></Suspense></main></>;
 }

@@ -880,3 +880,47 @@ textarea { resize: vertical; }
     font-size: 14px;
   }
 }
+
+
+/* Editorial cards and homepage article carousel */
+.latest-articles { padding-top: 82px; padding-bottom: 82px; }
+.latest-articles .section-heading { align-items: end; }
+.article-carousel-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.article-carousel-controls > button { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; background: transparent; font-size: 20px; transition: background .2s, color .2s; }
+.article-carousel-controls > button:hover { background: var(--ink); color: white; }
+.article-carousel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.journal-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: #fffdf8; transition: transform .2s, box-shadow .2s; }
+.journal-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px #26382b12; }
+.journal-card-image { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #eeece3; }
+.journal-card-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+.journal-card:hover .journal-card-image img { transform: scale(1.035); }
+.journal-image-placeholder { display: grid; place-items: center; background: linear-gradient(135deg, #e9ece2, #f3e8dd); color: #7b7569; font-family: var(--serif); font-size: 19px; }
+.journal-card-copy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 24px; }
+.journal-card-copy .eyebrow { margin-bottom: 12px; }
+.journal-card-copy h2, .journal-card-copy h3 { margin: 0 0 13px; font-family: var(--serif); font-size: 25px; line-height: 1.2; overflow-wrap: anywhere; }
+.journal-card-copy > p:not(.eyebrow) { margin-bottom: 20px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+.journal-card-copy .text-link { margin-top: auto; }
+.journal-card-with-image { padding: 0; }
+.article-carousel-position { margin: 18px 0 0; text-align: right; color: var(--muted); font-size: 10px; letter-spacing: .5px; }
+.journal-grid .journal-card { padding: 0; }
+.journal-grid .journal-card > .eyebrow,
+.journal-grid .journal-card > h2,
+.journal-grid .journal-card > p,
+.journal-grid .journal-card > .text-link { margin-inline: 24px; }
+.journal-grid .journal-card > .eyebrow { margin-top: 22px; }
+.journal-grid .journal-card > h2 { margin-bottom: 12px; }
+.journal-grid .journal-card > p:not(.eyebrow) { color: var(--muted); font-size: 12px; line-height: 1.8; }
+.journal-grid .journal-card > .text-link { margin-top: auto; margin-bottom: 22px; }
+
+@media (max-width: 800px) {
+  .article-carousel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .article-carousel-grid > :nth-child(3) { display: none; }
+}
+@media (max-width: 580px) {
+  .latest-articles { padding-block: 58px; }
+  .latest-articles .section-heading { align-items: flex-start; flex-direction: column; gap: 22px; }
+  .article-carousel-grid { grid-template-columns: 1fr; }
+  .article-carousel-grid > :nth-child(2) { display: none; }
+  .journal-card-copy { padding: 19px; }
+  .journal-card-copy h2, .journal-card-copy h3 { font-size: 22px; }
+}
